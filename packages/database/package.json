@@ -1,0 +1,34 @@
+{
+  "name": "@digital-asset/database",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "prisma studio",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate dev",
+    "deploy": "prisma migrate deploy",
+    "reset": "prisma migrate reset",
+    "db:push": "prisma db push",
+    "db:pull": "prisma db pull",
+    "studio": "prisma studio",
+    "upgrade": "bunx ncu --dep=prod,dev,peer,optional --target=latest -u",
+    "seed": "bun src/seed.ts",
+    "lint": "eslint \"src/**/*.{ts,tsx}\""
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.4.2",
+    "@prisma/client": "^7.4.2",
+    "@digital-asset/constant": "workspace:*",
+    "dayjs": "catalog:"
+  },
+  "devDependencies": {
+    "@digital-asset/eslint-config": "workspace:*",
+    "@digital-asset/typescript-config": "workspace:*",
+    "@types/bun": "catalog:",
+    "prisma": "^7.4.2",
+    "dotenv": "^17.3.1",
+    "typescript": "catalog:"
+  }
+}

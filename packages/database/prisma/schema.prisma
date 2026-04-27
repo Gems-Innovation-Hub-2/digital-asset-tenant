@@ -1,0 +1,781 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum TenantStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum EntityStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum FeatureStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  DEPRECATED
+  DELETED
+}
+
+enum PermissionStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  DEPRECATED
+  DELETED
+}
+
+enum PermissionScope {
+  OPERATION
+  TENANT
+  ENTITY
+}
+
+enum OperationUserStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum OperationRoleStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum TenantUserStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum TenantRoleStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum TenantFeatureStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum EntityUserStatus {
+  DRAFT
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum EntityRoleStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  DELETED
+}
+
+enum EntityFeatureStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum AssetStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+  DELETED
+}
+
+enum SubscriptionPlanStatus {
+  DRAFT
+  ACTIVE
+  DEPRECATED
+  DELETED
+}
+
+enum TenantSubscriptionStatus {
+  TRIAL
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+  CANCELLED
+}
+
+enum SessionType {
+  OPERATION
+  TENANT
+  ENTITY
+}
+
+enum ReportScope {
+  OPERATION
+  TENANT
+  ENTITY
+}
+
+enum ReportStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  ARCHIVED
+}
+
+enum TransactionType {
+  SUBSCRIPTION_PURCHASE
+  SUBSCRIPTION_RENEWAL
+  SUBSCRIPTION_UPGRADE
+  SUBSCRIPTION_DOWNGRADE
+  REFUND
+  CREDIT
+}
+
+enum TransactionStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  FPX
+  CREDIT_CARD
+  DEBIT_CARD
+  ONLINE_BANKING
+  OTHER
+}
+
+enum TenantSubscriptionRenewalOption {
+  YEARLY
+  MONTHLY
+}
+
+enum UserTokenType {
+  INVITE
+  RESET_PASSWORD
+}
+
+model SubscriptionPlan {
+  id          String                 @id @default(uuid())
+  name        String
+  planKey     String                 @unique
+  description String?
+  price       Decimal?
+  status      SubscriptionPlanStatus @default(ACTIVE)
+  createdAt   DateTime               @default(now())
+  createdBy   String?
+  updatedAt   DateTime               @updatedAt
+  updatedBy   String?
+  deletedAt   DateTime?
+  deletedBy   String?
+
+  features            SubscriptionPlanFeature[]
+  tenantSubscriptions TenantSubscription[]
+
+  @@index([planKey])
+}
+
+model SubscriptionPlanFeature {
+  id                 String           @id @default(uuid())
+  subscriptionPlanId String
+  featureId          String
+  subscriptionPlan   SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Cascade)
+  feature            Feature          @relation(fields: [featureId], references: [id])
+  createdAt          DateTime         @default(now())
+  createdBy          String?
+  updatedAt          DateTime         @updatedAt
+  updatedBy          String?
+  deletedAt          DateTime?
+  deletedBy          String?
+
+  permissions SubscriptionPlanFeaturePermission[]
+
+  @@unique([subscriptionPlanId, featureId])
+  @@index([subscriptionPlanId])
+  @@index([featureId])
+}
+
+model SubscriptionPlanFeaturePermission {
+  id                        String                  @id @default(uuid())
+  subscriptionPlanFeatureId String
+  permissionId              String
+  subscriptionPlanFeature   SubscriptionPlanFeature @relation(fields: [subscriptionPlanFeatureId], references: [id], onDelete: Cascade)
+  permission                Permission              @relation(fields: [permissionId], references: [id])
+  createdAt                 DateTime                @default(now())
+  createdBy                 String?
+  updatedAt                 DateTime                @updatedAt
+  updatedBy                 String?
+  deletedAt                 DateTime?
+  deletedBy                 String?
+
+  @@unique([subscriptionPlanFeatureId, permissionId])
+  @@index([subscriptionPlanFeatureId])
+  @@index([permissionId])
+}
+
+model TenantSubscription {
+  id                 String                          @id @default(uuid())
+  tenantId           String                          @unique
+  autoRenew          Boolean?                        @default(true)
+  renewalOption      TenantSubscriptionRenewalOption @default(YEARLY)
+  subscriptionPlanId String
+  tenant             Tenant                          @relation(fields: [tenantId], references: [id])
+  subscriptionPlan   SubscriptionPlan                @relation(fields: [subscriptionPlanId], references: [id])
+  status             TenantSubscriptionStatus        @default(ACTIVE)
+  startDate          DateTime                        @default(now())
+  endDate            DateTime
+  createdAt          DateTime                        @default(now())
+  createdBy          String?
+  updatedAt          DateTime                        @updatedAt
+  updatedBy          String?
+  deletedAt          DateTime?
+  deletedBy          String?
+  transactions       Transaction[]
+
+  @@index([tenantId])
+  @@index([subscriptionPlanId])
+  @@index([status])
+}
+
+model User {
+  id           String      @id @default(uuid())
+  email        String      @unique
+  password     String?
+  name         String
+  status       UserStatus  @default(PENDING)
+  createdAt    DateTime    @default(now())
+  createdBy    String?
+  updatedAt    DateTime    @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+  attachmentId String?
+  avatar       Attachment? @relation(fields: [attachmentId], references: [id])
+
+  sessions      UserSession[]
+  operationUser OperationUser?
+  tenantUsers   TenantUser[]
+  entityUsers   EntityUser[]
+  userTokens    UserToken[]
+
+  @@index([id, email])
+}
+
+model Transaction {
+  id                   String             @id @default(uuid())
+  tenantSubscriptionId String
+  tenantSubscription   TenantSubscription @relation(fields: [tenantSubscriptionId], references: [id])
+  transactionType      TransactionType
+  amount               Decimal
+  currency             String             @default("MYR")
+  paymentMethod        PaymentMethod?
+  paymentReference     String?
+  status               TransactionStatus  @default(PENDING)
+  metadata             Json?
+  failureReason        String?
+  processedAt          DateTime?
+  createdAt            DateTime           @default(now())
+  createdBy            String?
+  updatedAt            DateTime           @updatedAt
+  updatedBy            String?
+  deletedAt            DateTime?
+  deletedBy            String?
+
+  @@index([tenantSubscriptionId])
+  @@index([status])
+  @@index([transactionType])
+  @@index([createdAt])
+}
+
+model Tenant {
+  id           String       @id @default(uuid())
+  name         String
+  tenantKey    String       @unique
+  description  String?
+  status       TenantStatus @default(ACTIVE)
+  createdAt    DateTime     @default(now())
+  createdBy    String?
+  updatedAt    DateTime     @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+  attachmentId String?
+  logo         Attachment?  @relation(fields: [attachmentId], references: [id])
+
+  entities       Entity[]
+  tenantUsers    TenantUser[]
+  tenantRoles    TenantRole[]
+  tenantFeatures TenantFeature[]
+  subscription   TenantSubscription?
+  reports        Report[]
+
+  @@index([tenantKey])
+}
+
+model Entity {
+  id           String       @id @default(uuid())
+  name         String
+  entityKey    String       @unique
+  description  String?
+  status       EntityStatus @default(ACTIVE)
+  tenantId     String
+  tenant       Tenant       @relation(fields: [tenantId], references: [id])
+  attachmentId String?
+  logo         Attachment?  @relation(fields: [attachmentId], references: [id])
+  createdAt    DateTime     @default(now())
+  createdBy    String?
+  updatedAt    DateTime     @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+
+  entityUsers    EntityUser[]
+  entityRoles    EntityRole[]
+  entityFeatures EntityFeature[]
+  reports        Report[]
+  assets         Asset[]
+
+  @@index([tenantId])
+  @@index([entityKey])
+}
+
+model Asset {
+  id           String      @id @default(uuid())
+  name         String
+  description  String?
+  entityId     String
+  entity       Entity      @relation(fields: [entityId], references: [id])
+  attachmentId String?
+  attachment   Attachment? @relation(fields: [attachmentId], references: [id])
+  metadata     Json?
+  status       AssetStatus @default(ACTIVE)
+  createdAt    DateTime    @default(now())
+  createdBy    String?
+  updatedAt    DateTime    @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+
+  @@index([entityId])
+  @@index([status])
+}
+
+model Feature {
+  id           String        @id @default(uuid())
+  name         String
+  featureKey   String        @unique
+  description  String?
+  status       FeatureStatus @default(ACTIVE)
+  createdAt    DateTime      @default(now())
+  createdBy    String?
+  updatedAt    DateTime      @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+  attachmentId String?
+  icon         Attachment?   @relation(fields: [attachmentId], references: [id])
+
+  permissions              Permission[]
+  tenantFeatures           TenantFeature[]
+  entityFeatures           EntityFeature[]
+  subscriptionPlanFeatures SubscriptionPlanFeature[]
+
+  @@index([featureKey])
+}
+
+model Permission {
+  id            String           @id @default(uuid())
+  name          String
+  permissionKey String           @unique
+  description   String?
+  featureId     String?
+  feature       Feature?         @relation(fields: [featureId], references: [id])
+  scope         PermissionScope
+  status        PermissionStatus @default(ACTIVE)
+  createdAt     DateTime         @default(now())
+  createdBy     String?
+  updatedAt     DateTime         @updatedAt
+  updatedBy     String?
+  deletedAt     DateTime?
+  deletedBy     String?
+
+  operationRolePermissions           OperationRolePermission[]
+  tenantRolePermissions              TenantRolePermission[]
+  entityRolePermissions              EntityRolePermission[]
+  tenantFeaturePermissions           TenantFeaturePermission[]
+  entityFeaturePermissions           EntityFeaturePermission[]
+  subscriptionPlanFeaturePermissions SubscriptionPlanFeaturePermission[]
+
+  @@index([featureId])
+  @@index([scope])
+  @@index([permissionKey])
+}
+
+model EntityFeaturePermission {
+  id              String        @id @default(uuid())
+  entityFeatureId String
+  permissionId    String
+  entityFeature   EntityFeature @relation(fields: [entityFeatureId], references: [id], onDelete: Cascade)
+  permission      Permission    @relation(fields: [permissionId], references: [id])
+  createdAt       DateTime      @default(now())
+  createdBy       String?
+  updatedAt       DateTime      @updatedAt
+  updatedBy       String?
+  deletedAt       DateTime?
+  deletedBy       String?
+
+  @@unique([entityFeatureId, permissionId])
+  @@index([entityFeatureId])
+  @@index([permissionId])
+}
+
+model EntityFeature {
+  id        String              @id @default(uuid())
+  entityId  String
+  featureId String
+  entity    Entity              @relation(fields: [entityId], references: [id])
+  feature   Feature             @relation(fields: [featureId], references: [id])
+  status    EntityFeatureStatus @default(ACTIVE)
+  createdAt DateTime            @default(now())
+  createdBy String?
+  updatedAt DateTime            @updatedAt
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  permissions EntityFeaturePermission[]
+
+  @@unique([entityId, featureId])
+  @@index([entityId])
+  @@index([featureId])
+}
+
+model OperationUser {
+  id        String              @id @default(uuid())
+  userId    String              @unique
+  user      User                @relation(fields: [userId], references: [id])
+  roleId    String
+  role      OperationRole       @relation(fields: [roleId], references: [id])
+  status    OperationUserStatus @default(ACTIVE)
+  createdAt DateTime            @default(now())
+  createdBy String?
+  updatedAt DateTime            @updatedAt
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@index([userId])
+  @@index([roleId])
+}
+
+model OperationRole {
+  id          String              @id @default(uuid())
+  name        String
+  roleKey     String              @unique
+  description String?
+  status      OperationRoleStatus @default(ACTIVE)
+  createdAt   DateTime            @default(now())
+  createdBy   String?
+  updatedAt   DateTime            @updatedAt
+  updatedBy   String?
+  deletedAt   DateTime?
+  deletedBy   String?
+
+  permissions OperationRolePermission[]
+  users       OperationUser[]
+
+  @@index([roleKey])
+}
+
+model OperationRolePermission {
+  id           String        @id @default(uuid())
+  roleId       String
+  permissionId String
+  role         OperationRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission    @relation(fields: [permissionId], references: [id])
+  createdAt    DateTime      @default(now())
+  createdBy    String?
+  updatedAt    DateTime      @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model TenantUser {
+  id        String           @id @default(uuid())
+  userId    String
+  tenantId  String
+  user      User             @relation(fields: [userId], references: [id])
+  tenant    Tenant           @relation(fields: [tenantId], references: [id])
+  roleId    String
+  role      TenantRole       @relation(fields: [roleId], references: [id])
+  status    TenantUserStatus @default(ACTIVE)
+  createdAt DateTime         @default(now())
+  createdBy String?
+  updatedAt DateTime         @updatedAt
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@unique([userId, tenantId])
+  @@index([tenantId])
+  @@index([userId])
+  @@index([roleId])
+}
+
+model TenantRole {
+  id          String           @id @default(uuid())
+  tenantId    String
+  tenant      Tenant           @relation(fields: [tenantId], references: [id])
+  name        String
+  roleKey     String
+  description String?
+  status      TenantRoleStatus @default(ACTIVE)
+  createdAt   DateTime         @default(now())
+  createdBy   String?
+  updatedAt   DateTime         @updatedAt
+  updatedBy   String?
+  deletedAt   DateTime?
+  deletedBy   String?
+
+  permissions TenantRolePermission[]
+  users       TenantUser[]
+
+  @@unique([tenantId, roleKey])
+  @@index([tenantId])
+  @@index([roleKey])
+}
+
+model TenantRolePermission {
+  id           String     @id @default(uuid())
+  roleId       String
+  permissionId String
+  role         TenantRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  createdAt    DateTime   @default(now())
+  createdBy    String?
+  updatedAt    DateTime   @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model TenantFeature {
+  id        String              @id @default(uuid())
+  tenantId  String
+  featureId String
+  tenant    Tenant              @relation(fields: [tenantId], references: [id])
+  feature   Feature             @relation(fields: [featureId], references: [id])
+  status    TenantFeatureStatus @default(ACTIVE)
+  createdAt DateTime            @default(now())
+  createdBy String?
+  updatedAt DateTime            @updatedAt
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  permissions TenantFeaturePermission[]
+
+  @@unique([tenantId, featureId])
+  @@index([tenantId])
+  @@index([featureId])
+}
+
+model TenantFeaturePermission {
+  id              String        @id @default(uuid())
+  tenantFeatureId String
+  permissionId    String
+  tenantFeature   TenantFeature @relation(fields: [tenantFeatureId], references: [id], onDelete: Cascade)
+  permission      Permission    @relation(fields: [permissionId], references: [id])
+  createdAt       DateTime      @default(now())
+  createdBy       String?
+  updatedAt       DateTime      @updatedAt
+  updatedBy       String?
+  deletedAt       DateTime?
+  deletedBy       String?
+
+  @@unique([tenantFeatureId, permissionId])
+  @@index([tenantFeatureId])
+  @@index([permissionId])
+}
+
+model EntityUser {
+  id        String           @id @default(uuid())
+  userId    String
+  entityId  String
+  user      User             @relation(fields: [userId], references: [id])
+  entity    Entity           @relation(fields: [entityId], references: [id])
+  roleId    String
+  role      EntityRole       @relation(fields: [roleId], references: [id])
+  status    EntityUserStatus @default(ACTIVE)
+  createdAt DateTime         @default(now())
+  createdBy String?
+  updatedAt DateTime         @updatedAt
+  updatedBy String?
+  deletedAt DateTime?
+  deletedBy String?
+
+  @@unique([userId, entityId])
+  @@index([entityId])
+  @@index([userId])
+  @@index([roleId])
+}
+
+model EntityRole {
+  id          String           @id @default(uuid())
+  entityId    String
+  entity      Entity           @relation(fields: [entityId], references: [id])
+  name        String
+  roleKey     String
+  description String?
+  status      EntityRoleStatus @default(ACTIVE)
+  createdAt   DateTime         @default(now())
+  createdBy   String?
+  updatedAt   DateTime         @updatedAt
+  updatedBy   String?
+  deletedAt   DateTime?
+  deletedBy   String?
+
+  permissions EntityRolePermission[]
+  users       EntityUser[]
+
+  @@unique([entityId, roleKey])
+  @@index([entityId])
+  @@index([roleKey])
+}
+
+model EntityRolePermission {
+  id           String     @id @default(uuid())
+  roleId       String
+  permissionId String
+  role         EntityRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  createdAt    DateTime   @default(now())
+  createdBy    String?
+  updatedAt    DateTime   @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+model UserSession {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jwtId       String      @unique
+  contextId   String?
+  sessionType SessionType
+  ipAddress   String?
+  userAgent   String?
+  revokedAt   DateTime?
+  revokedBy   String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([jwtId])
+}
+
+model UserToken {
+  id        String        @id @default(uuid())
+  token     String        @unique
+  type      UserTokenType
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime      @default(now())
+
+  @@index([token])
+  @@index([userId])
+}
+
+model Attachment {
+  id        String    @id @default(uuid())
+  fileKey   String    @unique
+  isPublic  Boolean   @default(false)
+  mimeType  String
+  fileName  String
+  fileSize  Int
+  createdBy String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  deletedBy String?
+
+  users    User[]
+  tenants  Tenant[]
+  entities Entity[]
+  features Feature[]
+  reports  Report[]
+  assets   Asset[]
+
+  @@index([isPublic])
+  @@index([fileKey])
+}
+
+model Report {
+  id           String        @id @default(uuid())
+  name         String
+  description  String?
+  config       Json?
+  scope        ReportScope
+  status       ReportStatus? @default(PROCESSING)
+  attachmentId String?
+  attachment   Attachment?   @relation(fields: [attachmentId], references: [id])
+  tenantId     String?
+  tenant       Tenant?       @relation(fields: [tenantId], references: [id])
+  entityId     String?
+  entity       Entity?       @relation(fields: [entityId], references: [id])
+  createdAt    DateTime      @default(now())
+  createdBy    String?
+  updatedAt    DateTime      @updatedAt
+  updatedBy    String?
+  deletedAt    DateTime?
+  deletedBy    String?
+
+  @@index([scope])
+  @@index([tenantId])
+  @@index([entityId])
+}

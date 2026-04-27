@@ -1,0 +1,12 @@
+{
+  "extends": "@digital-asset/typescript-config/vite.json",
+  "compilerOptions": {
+    "types": [],
+    "baseUrl": ".",
+    "paths": {
+      "@digital-asset/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["."],
+  "exclude": ["node_modules", "dist"]
+}

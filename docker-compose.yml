@@ -1,0 +1,89 @@
+services:
+  digital-asset-postgres:
+    image: postgres:18.1
+    container_name: digital-asset-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: digital_asset
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/18/main
+    networks:
+      - digital-asset-network
+
+  digital-asset-redis:
+    image: redis:8.4.0
+    container_name: digital-asset-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "digital-asset"]
+    environment:
+      REDIS_PASSWORD: digital-asset
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - digital-asset-network
+
+  digital-asset-redis-insight:
+    image: redis/redisinsight:2.70.1
+    container_name: digital-asset-redis-insight
+    restart: unless-stopped
+    ports:
+      - "5540:5540"
+    environment:
+      - RI_APP_PORT=5540
+    volumes:
+      - redis_insight_data:/data
+    depends_on:
+      - digital-asset-redis
+    networks:
+      - digital-asset-network
+
+  digital-asset-mailpit:
+    image: axllent/mailpit:v1.28.0
+    container_name: digital-asset-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_MAX_MESSAGES: 5000
+      MP_DATABASE: /data/mailpit.db
+      MP_WEB_USER: admin
+      MP_WEB_PASS: admin
+    volumes:
+      - mailpit_data:/data
+    networks:
+      - digital-asset-network
+
+  digital-asset-rustfs:
+    image: rustfs/rustfs:latest
+    container_name: digital-asset-rustfs
+    restart: unless-stopped
+    ports:
+      - "9600:9000"
+      - "9601:9001"
+    environment:
+      - RUSTFS_ACCESS_KEY=admin
+      - RUSTFS_SECRET_KEY=admin
+      - RUSTFS_CONSOLE_ENABLE=true
+      - RUSTFS_SERVER_DOMAINS=localhost
+    volumes:
+      - rustfs_storage:/data
+    networks:
+      - digital-asset-network
+
+networks:
+  digital-asset-network:
+    name: digital-asset-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  redis_insight_data:
+  mailpit_data:
+  rustfs_storage:

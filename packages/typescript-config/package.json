@@ -1,0 +1,22 @@
+{
+  "name": "@digital-asset/typescript-config",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "files": [
+    "base.json",
+    "vite.json",
+    "elysia.json",
+    "package.json"
+  ],
+  "scripts": {
+    "upgrade": "bunx ncu --dep=prod,dev,peer,optional --target=latest -u"
+  },
+  "peerDependencies": {
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/bun": "catalog:"
+  }
+}

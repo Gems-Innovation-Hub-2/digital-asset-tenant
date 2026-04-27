@@ -1,0 +1,28 @@
+{
+  "name": "@digital-asset/tenant-api",
+  "version": "1.0.50",
+  "module": "src/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "bun run --watch src/index.ts",
+    "upgrade": "bunx ncu --dep=prod,dev,peer,optional --target=latest -u",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@digital-asset/constant": "workspace:*",
+    "@digital-asset/database": "workspace:*",
+    "@digital-asset/error": "workspace:*",
+    "@digital-asset/jwt": "workspace:*",
+    "@digital-asset/queue": " workspace:*",
+    "@digital-asset/pagination": " workspace:*",
+    "@digital-asset/utils": "workspace:*",
+    "@elysiajs/cors": "catalog:",
+    "elysia": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@digital-asset/eslint-config": "workspace:*",
+    "@digital-asset/typescript-config": "workspace:*"
+  }
+}

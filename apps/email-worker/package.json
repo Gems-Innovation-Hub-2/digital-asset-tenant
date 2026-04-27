@@ -1,0 +1,23 @@
+{
+  "name": "@digital-asset/email-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --watch src/email.tsx",
+    "lint": "eslint .",
+    "build": "bun build \t--compile \t--minify-whitespace \t--minify-syntax \t--target bun-linux-x64 \t--outfile email_worker \tsrc/email.tsx"
+  },
+  "dependencies": {
+    "@digital-asset/constant": "workspace:*",
+    "@digital-asset/email": "workspace:*",
+    "@digital-asset/queue": "workspace:*",
+    "bullmq": "catalog:",
+    "@react-email/render": "^2.0.0"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@types/bun": "catalog:",
+    "@digital-asset/eslint-config": "workspace:*",
+    "@digital-asset/typescript-config": "workspace:*"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@digital-asset/jwt",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "main": "src/index.ts",
+  "scripts": {
+    "lint": "eslint .",
+    "upgrade": "bunx ncu --dep=prod,dev,peer,optional --target=latest -u"
+  },
+  "dependencies": {
+    "elysia": "catalog:",
+    "@elysiajs/jwt": "catalog:",
+    "zod": "catalog:",
+    "@digital-asset/database": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "@digital-asset/eslint-config": "workspace:*",
+    "@digital-asset/typescript-config": "workspace:*",
+    "@types/bun": "catalog:"
+  }
+}

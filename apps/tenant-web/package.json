@@ -1,0 +1,48 @@
+{
+  "name": "@digital-asset/tenant-web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "upgrade": "bunx ncu --dep=prod,dev,peer,optional --target=latest -u"
+  },
+  "dependencies": {
+    "@elysiajs/eden": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "sonner": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "react-hook-form": "catalog:",
+    "lucide-react": "catalog:",
+    "zod": "catalog:",
+    "@hookform/resolvers": "catalog:",
+    "react-scan": "catalog:",
+    "@digital-asset/utils": "workspace:*",
+    "use-debounce": "catalog:",
+    "nuqs": "catalog:",
+    "@digital-asset/constant": "workspace:*",
+    "dayjs": "catalog:",
+    "jspdf-autotable": "catalog:",
+    "jspdf": "catalog:",
+    "xlsx": "catalog:"
+  },
+  "devDependencies": {
+    "@digital-asset/tenant-api-types": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "elysia": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vite": "catalog:",
+    "@digital-asset/eslint-config": "workspace:*",
+    "@digital-asset/typescript-config": "workspace:*",
+    "@tanstack/eslint-plugin-query": "catalog:",
+    "vite-tsconfig-paths": "catalog:"
+  }
+}

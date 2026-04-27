@@ -1,0 +1,22 @@
+{
+  "name": "@digital-asset/queue",
+  "version": "0.0.0",
+  "main": "src/index.ts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "upgrade": "bunx ncu --dep=prod,dev,peer,optional --target=latest -u"
+  },
+  "dependencies": {
+    "@digital-asset/database": "workspace:*",
+    "@digital-asset/constant": "workspace:*",
+    "bullmq": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "typescript": "catalog:",
+    "@digital-asset/eslint-config": "workspace:*",
+    "@digital-asset/typescript-config": "workspace:*"
+  }
+}
